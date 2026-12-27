@@ -2,8 +2,8 @@
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d', { alpha: false });
 
-  const cellW = 2.9;
-  const cellH = 4.6;
+  const cellW = 3.2;
+  const cellH = 5.0;
   let width = 300;
   let height = 300;
   let cols = 80;
@@ -43,7 +43,7 @@
   atlas.width = ramp.length * tileW;
   atlas.height = colorSteps * tileH;
   const actx = atlas.getContext('2d');
-  actx.font = 'bold 21px "Courier New", monospace';
+  actx.font = 'bold 22px "Courier New", monospace';
   actx.textAlign = 'center';
   actx.textBaseline = 'middle';
 
@@ -61,27 +61,33 @@
     let r, g, b;
     if (k < 0.14) {
       const m = k / 0.14;
-      r = lerp(95, 165, m);
-      g = lerp(138, 194, m);
-      b = lerp(65, 108, m);
+      r = lerp(135, 195, m);
+      g = lerp(195, 235, m);
+      b = lerp(90, 135, m);
     } else if (k < 0.50) {
       const m = (k - 0.14) / 0.36;
-      r = lerp(172, 234, m);
-      g = lerp(74, 136, m);
-      b = lerp(88, 148, m);
+      r = lerp(225, 255, m);
+      g = lerp(92, 148, m);
+      b = lerp(112, 162, m);
     } else if (k < 0.84) {
       const m = (k - 0.50) / 0.34;
-      r = lerp(234, 254, m);
-      g = lerp(136, 218, m);
-      b = lerp(148, 216, m);
+      r = 255;
+      g = lerp(148, 224, m);
+      b = lerp(162, 222, m);
     } else {
       const m = (k - 0.84) / 0.16;
-      r = lerp(224, 252, m);
-      g = lerp(226, 252, m);
-      b = lerp(234, 255, m);
+      r = 255;
+      g = lerp(224, 252, m);
+      b = lerp(222, 255, m);
     }
 
-    actx.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+    const cr = r | 0;
+    const cg = g | 0;
+    const cb = b | 0;
+    actx.fillStyle = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+    actx.shadowColor = 'rgba(' + cr + ',' + cg + ',' + cb + ',0.75)';
+    actx.shadowBlur = 4;
+
     for (let colIdx = 1; colIdx < ramp.length; colIdx++) {
       actx.fillText(ramp[colIdx], colIdx * tileW + 7, rowIdx * tileH + 11);
     }
@@ -165,11 +171,11 @@
           tone = lerp(tone, 0.83, Math.max(topLip, sideRim * 0.55));
           tone = lerp(tone, 0.06, greenCore);
 
-          const deepCrease = lerp(0.15, 0.90, Math.pow(u, 1.35));
-          const petalPillow = 1.0 - v * v * 0.26;
+          const deepCrease = lerp(0.32, 0.96, Math.pow(u, 1.15));
+          const petalPillow = 1.0 - v * v * 0.20;
           let baseShade = deepCrease * petalPillow;
           baseShade = lerp(baseShade, 1.0, topLip);
-          baseShade = lerp(baseShade, 0.92, greenCore);
+          baseShade = lerp(baseShade, 0.96, greenCore);
 
           const pClosed = transformFlowerPt(fl, cosRx, sinRx, cosRz, sinRz, dist, side, bowlCup, inwardLip, closedTilt, azim + 0.65, yBase);
           const pOpen = transformFlowerPt(fl, cosRx, sinRx, cosRz, sinRz, dist, side, bowlCup, inwardLip, openTilt, azim, yBase);
@@ -274,12 +280,12 @@
       if (depth > zBuffer[cellIdx]) {
         zBuffer[cellIdx] = depth;
 
-        let depthShade = (depth + 110) * 0.0069;
-        if (depthShade < 0.65) depthShade = 0.65;
-        else if (depthShade > 1.18) depthShade = 1.18;
+        let depthShade = (depth + 135) * 0.0072;
+        if (depthShade < 0.82) depthShade = 0.82;
+        else if (depthShade > 1.25) depthShade = 1.25;
 
         let lum = arrShade[i] * depthShade;
-        if (lum < 0.20) lum = 0.20;
+        if (lum < 0.42) lum = 0.42;
         else if (lum > 1.0) lum = 1.0;
 
         lumBuffer[cellIdx] = lum;
@@ -299,8 +305,8 @@
         const idx = rowOffset + c;
         const lum = lumBuffer[idx];
         if (lum > 0.05) {
-          let cIdx = ((lum * (maxRamp - 4)) | 0) + varBuffer[idx];
-          if (cIdx < 2) cIdx = 2;
+          let cIdx = ((lum * (maxRamp - 8)) | 0) + 4 + varBuffer[idx];
+          if (cIdx < 8) cIdx = 8;
           else if (cIdx > maxRamp) cIdx = maxRamp;
           const rowTone = rBuffer[idx];
           ctx.drawImage(atlas, cIdx * tileW, rowTone * tileH, tileW, tileH, c * cellW, py, cellW, cellH);
